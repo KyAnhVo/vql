@@ -34,14 +34,11 @@ alias m := machines;
 Vector v1 :=  (u.friend_count, m.login_counts) FROM u JOIN m WHERE 
               u.user_id = m.user_d;
 
-# This means that the metric function m1 on space v1, which thus
-# induces the metric space (v1, m1), or we can call metric space m1
-Metric m1:v1(x, y) {
-  (
-    (x.u.friend_count - y.u.friend_count) * 
-    (x.m.login_counts - y.m.login_counts)
-  ) ** 2
-}
+# This means that the metric function m1 on space map(v1) uses the provided
+# mapping function and L2 distance.
+Metric m1:v1 := L2, x => {
+  (log(x.u.friend_count + 1), x.m.login_counts / 10)
+};
 ```
 
 Compiling this file via
@@ -98,10 +95,11 @@ AliasStatement = "alias" Identifier ":=" Identifier [ "." Identifier ] .
 VectorSpace = "Vector" Identifier ":=" VectorSpaceDef ";" .
 VectorSpaceDef = TO BE DECIDED .
 
-MetricSpace = "Metric" Identifier ":" Identifier 
-              "(" Identifier "," Identifier ")"
-              "{" MetricSpaceDef "}" .
+MetricSpace = "Metric" Identifier ":" Identifier ":="
+              DistanceFunction ","
+              Identifier "=>" "{" MetricSpaceDef "}" ";" .
 MetricSpaceDef = TO BE DECIDED .
+DistanceFunction = "L1" | "L2" | "cosine" | TO BE ADDED .
 ```
 
 ### .vql.query
