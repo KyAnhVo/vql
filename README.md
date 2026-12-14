@@ -26,9 +26,9 @@ form `[users.friend_count, machines.login_counts]`
 ```vql
 # File: my-metric-space.vql
 
-# Aliasing works the same as C's #define.
-alias u := users
-alias m := machines
+# Aliasing can be used to alias a table or a column of a table.
+alias u := users;
+alias m := machines;
 
 # This defines the vector space v1 that uses sql-like syntax
 Vector v1 :=  (u.friend_count, m.login_counts) FROM u JOIN m WHERE 
@@ -58,8 +58,8 @@ Suppose our v1 vector is of type `(int, int)`. Then we have a file
 of vectors, name is `my-vectors.vql.query`:
 
 ```
-v11, (3, 3), k=3
-v12, (4, 6), k=2
+v11: m1, (3, 3), k=3
+v12: m1, (4, 6), k=2
 ```
 
 Running it via
@@ -76,9 +76,48 @@ v11:
 (1, 1)
 (1, 2)
 (1, 3)
+
 v22:
 (4, 5)
 (4, 4)
 ```
 
 The specific grammar will be stated below.
+
+Grammar
+-------
+
+### .vql
+
+```
+Program = AliasBlock { MetricSpace | VectorSpace } .
+
+AliasBlock = { AliasStatement } .
+AliasStatement = "alias" Identifier ":=" Identifier [ "." Identifier ] .
+
+VectorSpace = "Vector" Identifier ":=" VectorSpaceDef ";" .
+VectorSpaceDef = TO BE DECIDED .
+
+MetricSpace = "Metric" Identifier ":" Identifier 
+              "(" Identifier "," Identifier ")"
+              "{" MetricSpaceDef "}" .
+MetricSpaceDef = TO BE DECIDED .
+```
+
+### .vql.query
+
+```
+Program = { SearchStatement "\n" } .
+SearchStatement = Identifier ":" 
+                  Identifier ","
+                  "(" Value { "," Value } [ "," ] ")" ","
+                  "k=" Integer [ "," ] .
+```
+
+### .vql.query.result
+
+```
+Program = { SearchResult "\n" } .
+SearchResult =  Identifier ":" "\n"
+                { "(" Value { "," Value } [ "," ] ")" "," } "\n"
+```
