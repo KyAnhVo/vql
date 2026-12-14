@@ -47,7 +47,7 @@ Metric m1:v1(x, y) {
 Compiling this file via
 
 ```
-vql compile my-metric-space.vql
+vql compile my-metric-space.vql original-sqlite-file.db
 ```
 
 Will create a `my-metric-space.vql.indexes`.
